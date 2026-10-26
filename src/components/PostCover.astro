@@ -13,7 +13,7 @@ interface Props {
 
 const { post, size, sizes = '100vw' } = Astro.props;
 const cover = coverOf(post);
-const widths = size === 'thumb' ? [96, 192, 264] : [400, 700, 1000, 1400];
+const widths = size === 'thumb' ? [96, 192, 360, 540] : [400, 700, 1000, 1400];
 ---
 
 {
