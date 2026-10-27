@@ -11,7 +11,7 @@ const [featured, ...rest] = posts;
 const more = rest.slice(0, 2);
 ---
 
-<section id="writing" aria-labelledby="writing-title">
+<section id="writing" class="band" aria-labelledby="writing-title">
   <div class="container section writing">
     <SectionHeading id="writing-title" eyebrow="Latest writing" title="Fresh off the road.">
       {posts.length > 0 && <a slot="action" class="all-posts desktop" href={href('/writing')}>All posts →</a>}

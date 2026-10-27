@@ -65,7 +65,9 @@ const topics = [
     </div>
   </HeroSection>
 
-  <section class="band" aria-labelledby="topics-title">
+  <LatestWriting />
+
+  <section aria-labelledby="topics-title">
     <div class="container section topics">
       <SectionHeading id="topics-title" eyebrow="What I write about" title="Three things, one goal." />
       <ul class="topic-list" role="list">
@@ -116,7 +118,6 @@ const topics = [
     </div>
   </section>
 
-  <LatestWriting />
   <ProjectsSection />
   <AboutTeaser />
 </BaseLayout>
@@ -275,7 +276,7 @@ const topics = [
   @media (min-width: 720px) {
     .hero {
       gap: 56px;
-      padding-block: 48px 112px;
+      padding-block: 48px 64px;
     }
 
     .hero-copy {
