@@ -1,16 +1,20 @@
 ---
-// "Hi, I'm Maurice." block. No photo yet: the tile shows only the wheel pattern
-// (the design's "[Your photo]" placeholder text is never shipped).
+// "Hi, I'm Maurice." block with the square photo tile.
+import { Image } from 'astro:assets';
+import portrait from '../../assets/maurice.jpg';
 import { EXTERNAL_LINK, SOCIAL } from '../../lib/site';
 ---
 
 <section id="about" aria-labelledby="about-title">
   <div class="container about">
-    <div class="photo" aria-hidden="true">
-      <svg viewBox="0 0 400 400">
-        <circle cx="200" cy="200" r="140" fill="none" stroke="#34505F" stroke-width="2"></circle>
-        <circle cx="200" cy="200" r="90" fill="none" stroke="currentColor" stroke-width="150" stroke-dasharray="1.6 17.1" opacity=".25"></circle>
-      </svg>
+    <div class="photo">
+      <Image
+        src={portrait}
+        alt="Maurice smiling on his road bike, in helmet and sunglasses, on a dike by the water."
+        widths={[168, 380, 760]}
+        sizes="(min-width: 720px) 380px, 84px"
+        loading="lazy"
+      />
     </div>
     <div class="text">
       <span class="eyebrow">About</span>
@@ -58,12 +62,11 @@ import { EXTERNAL_LINK, SOCIAL } from '../../lib/site';
     color: var(--accent);
   }
 
-  .photo svg {
-    position: absolute;
-    inset: 0;
+  .photo img {
+    display: block;
     width: 100%;
     height: 100%;
-    opacity: 0.5;
+    object-fit: cover;
   }
 
   /* On mobile the heading sits beside the tile and the rest flows below both. */
