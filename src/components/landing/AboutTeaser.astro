@@ -18,11 +18,7 @@ import { EXTERNAL_LINK, SOCIAL } from '../../lib/site';
       <p>
         By day I'm a data engineer, building Microsoft Fabric and Azure Databricks platforms for
         clients. Outside work I ride, measure everything and turn it into dashboards, tools and
-        stories.
-      </p>
-      <p class="extra">
-        This site is where those two worlds meet. Expect honest build logs, ride write-ups and the
-        occasional GIF.
+        stories<span class="extra">. This site is where those two worlds meet</span>.
       </p>
       {
         SOCIAL.length > 0 && (
@@ -125,7 +121,7 @@ import { EXTERNAL_LINK, SOCIAL } from '../../lib/site';
 
     .eyebrow,
     .extra {
-      display: block;
+      display: inline;
     }
 
     h2 {
