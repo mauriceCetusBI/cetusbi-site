@@ -1,0 +1,328 @@
+---
+// One goal on the About page: a progress ring (numbers) or a step track (milestones).
+import { goalProgress, type Goal } from '../lib/content';
+
+interface Props {
+  goal: Goal;
+}
+
+const { goal } = Astro.props;
+const { data } = goal;
+const progress = goalProgress(goal);
+const percent = Math.round(progress * 100);
+// The ring is drawn with pathLength 1, so the dash offset is simply what is still missing.
+const offset = 1 - progress;
+---
+
+<article class="card goal">
+  <div class="top">
+    <div class="icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        {data.icon === 'fuel' && (
+          <>
+            <path d="M7 3v8a2 2 0 0 0 2 2h0V3" />
+            <path d="M9 3v18" />
+            <path d="M17 3c-2 2-3 4-3 7a3 3 0 0 0 3 3v8" />
+          </>
+        )}
+        {data.icon === 'power' && (
+          <>
+            <polyline points="3,17 9,11 13,15 21,6" />
+            <polyline points="15,6 21,6 21,12" />
+          </>
+        )}
+        {data.icon === 'mountain' && (
+          <>
+            <path d="M3 20l6-10 4 6 3-4 5 8z" />
+            <circle cx="17" cy="6" r="2" />
+          </>
+        )}
+      </svg>
+    </div>
+    <h3 class="label">{data.label}</h3>
+  </div>
+
+  <p class="headline">
+    <span class="value">{data.headline}</span>
+    <span class="unit">{data.unit}</span>
+  </p>
+
+  <div class="progress">
+    {
+      data.kind === 'ring' ? (
+        <>
+          <div class="ring">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" fill="none" stroke="var(--track)" stroke-width="9"></circle>
+              <circle
+                class="arc"
+                pathLength="1"
+                cx="50"
+                cy="50"
+                r="44"
+                fill="none"
+                stroke="var(--accent)"
+                stroke-width="9"
+                stroke-linecap="round"
+                stroke-dasharray="1"
+                style={`--o: ${offset}`}
+              ></circle>
+            </svg>
+            <div class="ring-text">
+              <span class="percent">{percent}%</span>
+              <span class="of">of goal</span>
+            </div>
+          </div>
+          <div class="now">
+            <span class="now-label">Right now</span>
+            <span class="now-value">
+              {data.current} {data.currentUnit}
+            </span>
+          </div>
+        </>
+      ) : (
+        <>
+          <ol class="steps">
+            {data.steps.map((step, i) => (
+              <li class:list={{ done: i < data.done }}>
+                <span class="dot" aria-hidden="true" />
+                {step}
+                {i < data.done && <span class="visually-hidden"> (done)</span>}
+              </li>
+            ))}
+          </ol>
+          <div class="now">
+            <span class="now-label">Right now</span>
+            <span class="now-value">{data.currentLabel}</span>
+          </div>
+        </>
+      )
+    }
+  </div>
+
+  {
+    data.note && (
+      <>
+        <hr />
+        <p class="note">{data.note}</p>
+      </>
+    )
+  }
+</article>
+
+<style>
+  .goal {
+    box-sizing: border-box;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-inner);
+    background: var(--bg);
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+  }
+
+  .label {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .headline {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .value {
+    font-family: var(--font-heading);
+    font-weight: 900;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .unit {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--accent);
+  }
+
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .ring {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    flex: none;
+  }
+
+  .ring svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .arc {
+    stroke-dashoffset: var(--o);
+    animation: ringdraw 1.4s ease-out 0.3s both;
+  }
+
+  .ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+  }
+
+  .percent {
+    font-family: var(--font-heading);
+    font-weight: 900;
+    font-size: 26px;
+    color: var(--text);
+  }
+
+  .of {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .now {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .now-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .now-value {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--text);
+  }
+
+  .steps {
+    position: relative;
+    height: 132px;
+    flex: none;
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .steps::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 14px;
+    bottom: 14px;
+    width: 2px;
+    background: var(--track);
+  }
+
+  .steps li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .dot {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--surface);
+  }
+
+  .done {
+    color: var(--text);
+  }
+
+  .done .dot {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  hr {
+    width: 100%;
+    height: 1px;
+    margin: 0;
+    border: 0;
+    background: var(--border);
+  }
+
+  .note {
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 720px) {
+    .goal {
+      padding: 28px;
+    }
+
+    .value {
+      font-size: 46px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .progress {
+      gap: 16px;
+    }
+
+    .ring {
+      width: 108px;
+      height: 108px;
+    }
+
+    .percent {
+      font-size: 22px;
+    }
+  }
+</style>

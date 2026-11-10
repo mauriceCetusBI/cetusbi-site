@@ -10,6 +10,7 @@
     "target": 100,
     "current": 60,
     "currentUnit": "g / hour",
+    "note": "Gut training takes practice: I build up step by step, from 60 g an hour towards 100.",
     "updated": "2026-10"
   },
   {
@@ -23,6 +24,7 @@
     "target": 4.5,
     "current": 3.9,
     "currentUnit": "W / kg",
+    "note": "Latest number is 3.9 W/kg, against a target of 4.5.",
     "updated": "2026-10"
   },
   {
@@ -33,9 +35,15 @@
     "icon": "mountain",
     "headline": "Finish",
     "unit": "a big gran fondo",
-    "steps": ["Pick an event", "Enter", "Train", "Finish"],
+    "steps": [
+      "Pick an event",
+      "Enter",
+      "Train",
+      "Finish"
+    ],
     "done": 0,
     "currentLabel": "Not entered yet",
+    "note": "Event not picked yet. Details are shared after the ride, not before.",
     "updated": "2026-10"
   }
 ]

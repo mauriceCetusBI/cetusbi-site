@@ -1,0 +1,532 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GoalCard from '../components/GoalCard.astro';
+import HeroSection from '../components/HeroSection.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Squiggle from '../components/Squiggle.astro';
+import Sticker from '../components/Sticker.astro';
+import portrait from '../assets/maurice.jpg';
+import { getGoals, getPosts, goalsUpdatedLabel, postPath } from '../lib/content';
+import { CONTACT_LINK, CONTACT_URL, EXTERNAL_LINK, SOCIAL, href } from '../lib/site';
+
+const goals = await getGoals();
+const updated = goalsUpdatedLabel(goals);
+// "Read the plan" only shows once the goals article is published.
+const plan = (await getPosts()).find((post) => post.id === '2027-goals');
+
+const sides = [
+  {
+    eyebrow: 'By day',
+    title: 'Data engineering',
+    icon: 'data',
+    text: 'I design and run data platforms on Microsoft Fabric and Azure Databricks for clients.',
+    pills: ['Microsoft Fabric', 'Azure Databricks'],
+  },
+  {
+    eyebrow: 'By bike',
+    title: 'Cycling',
+    icon: 'bike',
+    text: 'I love riding my road bike and challenging myself. Everything gets recorded, and some of it gets built into tools.',
+    pills: ['Road', 'TrainerRoad'],
+  },
+];
+
+const habits = [
+  { title: 'Measure first', text: 'I look at the data before I form an opinion, whether it is a ride or a pipeline.' },
+  { title: 'Build it small', text: 'I ship a first version early and improve it in public.' },
+  { title: 'Explain it plainly', text: 'I write so that someone new to the topic can follow along.' },
+];
+---
+
+<BaseLayout
+  title="About"
+  description="Maurice: data engineer by day, road cyclist the rest of the time. How the two fit together, and the goals for 2027."
+>
+  <HeroSection>
+    <div class="container intro">
+      <div class="portrait-wrap">
+        <div class="portrait">
+          <Image
+            src={portrait}
+            alt="Maurice smiling on his road bike, in helmet and sunglasses, on a dike by the water."
+            widths={[400, 800, 1200]}
+            sizes="(min-width: 960px) 440px, calc(100vw - 40px)"
+            loading="eager"
+          />
+        </div>
+        <Sticker class="portrait-sticker" delay={1.1}>Data engineer. Cyclist.</Sticker>
+      </div>
+
+      <div class="intro-text">
+        <span class="eyebrow">About</span>
+        <h1>
+          <span class="rise" style="--delay: 0.1s">Hi, I'm</span>
+          <span class="rise" style="--delay: 0.3s"><Squiggle>Maurice.</Squiggle></span>
+        </h1>
+        <p class="lead rise" style="--delay: 0.5s">
+          By day I build data platforms. Outside work I ride, measure everything and turn it into
+          dashboards, tools and stories.
+        </p>
+        <p class="body rise" style="--delay: 0.65s">
+          Cycling is where I challenge myself. Data is how I understand what happened, and how I plan
+          the next step. This site is where I write both down.
+        </p>
+        {
+          SOCIAL.length > 0 && (
+            <ul class="links rise" style="--delay: 0.8s" role="list">
+              {SOCIAL.map((link) => (
+                <li>
+                  <a class="btn btn--sm" href={link.url} {...EXTERNAL_LINK} rel="noopener me">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </div>
+  </HeroSection>
+
+  <section class="band" aria-labelledby="sides-title">
+    <div class="container section stack">
+      <SectionHeading id="sides-title" eyebrow="Two sides" title="One brain, two bikes." />
+      <ul class="sides" role="list">
+        {
+          sides.map((side) => (
+            <li class="card side">
+              <div class="side-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  {side.icon === 'data' && (
+                    <>
+                      <ellipse cx="12" cy="6" rx="8" ry="3" />
+                      <path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6" />
+                      <path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
+                    </>
+                  )}
+                  {side.icon === 'bike' && (
+                    <>
+                      <circle cx="6" cy="16" r="3.5" />
+                      <circle cx="18" cy="16" r="3.5" />
+                      <path d="M6 16l4-8h5l3 8" />
+                      <path d="M10 8L9 6H7" />
+                    </>
+                  )}
+                </svg>
+              </div>
+              <span class="eyebrow">{side.eyebrow}</span>
+              <h3>{side.title}</h3>
+              <p>{side.text}</p>
+              <ul class="pills" role="list">
+                {side.pills.map((pill) => (
+                  <li class="pill">{pill}</li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    goals.length > 0 && (
+      <section aria-labelledby="goals-title">
+        <div class="container section stack">
+          <SectionHeading id="goals-title" eyebrow="2027 goals" title="Where I stand.">
+            {plan && (
+              <a slot="action" class="plan-link" href={href(postPath(plan))}>
+                Read the plan →
+              </a>
+            )}
+          </SectionHeading>
+          <p class="lead goals-lead">
+            Three goals for next season, with honest numbers. Updated by hand, so they are as current as my last
+            update.
+          </p>
+          <div class="goal-grid">
+            {goals.map((goal) => (
+              <GoalCard goal={goal} />
+            ))}
+          </div>
+          <p class="footnote">
+            {updated && `Numbers as of ${updated}. `}Nothing is pulled from ride files. Event dates and places are
+            shared after the ride, not before.
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <section class={goals.length > 0 ? 'band' : undefined} aria-labelledby="habits-title">
+    <div class="container section habits">
+      <SectionHeading id="habits-title" eyebrow="How I work" title="Three habits." />
+      <ol class="habit-list" role="list">
+        {
+          habits.map((habit, i) => (
+            <li class="habit">
+              <span class="habit-num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div class="habit-body">
+                <h3>{habit.title}</h3>
+                <p>{habit.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section id="contact" aria-labelledby="contact-title">
+    <div class="container contact-wrap">
+      <div class="card contact">
+        <div class="contact-text">
+          <h2 id="contact-title">Say hi.</h2>
+          <p>Questions about a post, a project or a ride? Send me a message.</p>
+        </div>
+        <a class="btn btn--primary" href={CONTACT_URL} {...CONTACT_LINK}>
+          Say hi on LinkedIn
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="M13 6l6 6-6 6"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero: photo on top on mobile, side by side from 960 px. */
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding-top: 16px;
+    padding-bottom: 56px;
+  }
+
+  .portrait-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .portrait {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 28px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .portrait :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .portrait-wrap :global(.portrait-sticker) {
+    right: -6px;
+    bottom: 20px;
+  }
+
+  .intro-text {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .intro-text h1 {
+    font-size: clamp(46px, 6.4vw, 84px);
+  }
+
+  .intro-text h1 span {
+    display: block;
+  }
+
+  .intro-text .lead {
+    max-width: 560px;
+    font-size: 20px;
+    color: var(--text);
+  }
+
+  .body {
+    max-width: 560px;
+    color: var(--text-muted);
+  }
+
+  .links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Shared section stack */
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* Two sides */
+  .sides {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .side {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .side h3 {
+    font-size: 26px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .side p {
+    color: var(--text-muted);
+  }
+
+  .side-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-inner);
+    background: var(--bg);
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+  }
+
+  .pills {
+    margin: auto 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 6px;
+  }
+
+  /* Goals */
+  .goals-lead {
+    max-width: 640px;
+    margin-top: -12px;
+    font-size: 18px;
+  }
+
+  .plan-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .plan-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .goal-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .footnote {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* Habits */
+  .habits {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .habit-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .habit {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .habit-num {
+    flex: 0 0 52px;
+    font-family: var(--font-heading);
+    font-weight: 900;
+    font-size: 36px;
+    line-height: 1;
+    /* Decorative numeral; the text does the work. */
+    color: var(--track);
+  }
+
+  .habit-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .habit h3 {
+    font-size: 20px;
+  }
+
+  .habit p {
+    color: var(--text-muted);
+    font-size: 16px;
+  }
+
+  /* Say hi */
+  .contact-wrap {
+    padding-block: 56px;
+  }
+
+  .contact {
+    position: relative;
+    padding: 32px 24px;
+    border-radius: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .contact-text {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 560px;
+  }
+
+  .contact-text p {
+    color: var(--text-muted);
+    font-size: 18px;
+  }
+
+  @media (min-width: 720px) {
+    .intro {
+      padding-top: 48px;
+      padding-bottom: 104px;
+    }
+
+    .stack {
+      gap: 40px;
+    }
+
+    .goals-lead {
+      margin-top: -24px;
+    }
+
+    .sides {
+      flex-direction: row;
+    }
+
+    .side {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 36px;
+      gap: 18px;
+    }
+
+    .side h3 {
+      font-size: 28px;
+    }
+
+    .goal-grid {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .goal-grid > :global(*) {
+      flex: 1 1 300px;
+    }
+
+    .habits {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 56px;
+    }
+
+    .habits :global(.section-heading) {
+      flex: 1 1 320px;
+      align-self: flex-start;
+    }
+
+    .habit-list {
+      flex: 1.6 1 520px;
+      min-width: 0;
+      gap: 32px;
+    }
+
+    .habit {
+      gap: 18px;
+    }
+
+    .habit-num {
+      flex-basis: 64px;
+      font-size: 40px;
+    }
+
+    .contact-wrap {
+      padding-block: 96px;
+    }
+
+    .contact {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 56px;
+      gap: 32px;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .intro {
+      flex-direction: row;
+      align-items: center;
+      gap: 64px;
+    }
+
+    .portrait-wrap {
+      flex: 0 1 440px;
+    }
+
+    .portrait-wrap :global(.portrait-sticker) {
+      right: -12px;
+      bottom: 28px;
+    }
+
+    .intro-text {
+      flex: 1 1 480px;
+      gap: 24px;
+    }
+  }
+</style>
