@@ -1,6 +1,7 @@
 ---
 // Project card for the landing page. On mobile only the first card keeps its illustration,
 // as on the 390 board; the others show title and summary.
+import { Image } from 'astro:assets';
 import ProjectArt from './art/ProjectArt.astro';
 import { projectPath, type Project } from '../lib/content';
 import { href } from '../lib/site';
@@ -12,11 +13,29 @@ interface Props {
 }
 
 const { project, lead = false } = Astro.props;
-const { title, summary, tags, art } = project.data;
+const { title, summary, tags, art, cardImage } = project.data;
 ---
 
 <a class:list={['card', 'project', { lead }]} href={href(projectPath(project))}>
-  {art && <div class="art-wrap"><ProjectArt variant={art} /></div>}
+  {
+    cardImage ? (
+      <div class="art-wrap">
+        <Image
+          class="card-img"
+          src={cardImage.image}
+          alt={cardImage.alt}
+          widths={[400, 700, 1000]}
+          sizes="(min-width: 1024px) 360px, (min-width: 720px) 90vw, 100vw"
+        />
+      </div>
+    ) : (
+      art && (
+        <div class="art-wrap">
+          <ProjectArt variant={art} />
+        </div>
+      )
+    )
+  }
   <h3>{title}</h3>
   <p class="summary">{summary}</p>
   <ul class="tags" role="list">
@@ -62,6 +81,17 @@ const { title, summary, tags, art } = project.data;
 
   .lead .art-wrap :global(.wear-label) {
     font-size: 13px;
+  }
+
+  /* Real picture instead of the illustration: fixed ratio, same radius and border as the panel. */
+  .card-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+    border-radius: 12px;
+    border: 1px solid var(--border);
   }
 
   h3 {
@@ -113,6 +143,10 @@ const { title, summary, tags, art } = project.data;
 
     .lead .art-wrap :global(.wear-label) {
       font-size: 14px;
+    }
+
+    .card-img {
+      border-radius: 16px;
     }
 
     h3 {

@@ -67,6 +67,8 @@ const projects = defineCollection({
       sticker: z.string().optional(),
       /** Primary button in the hero, e.g. { label: "Open the app", url: "https://…" }. */
       link: z.object({ label: z.string().min(1), url: z.url() }).optional(),
+      /** Picture on the landing card (e.g. a dashboard screenshot). Replaces `art` there. */
+      cardImage: z.object({ image: image(), alt: z.string().min(1) }).optional(),
       /** Screenshot shown in the hero phone. Without it the phone shows the project art. */
       heroImage: z.object({ image: image(), alt: z.string().min(1) }).optional(),
       /** Heading of the "Why I built it" section; the Markdown body is its text. */
